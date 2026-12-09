@@ -1,0 +1,22 @@
+[project]
+name = "ns8-cve-scan"
+version = "0.1.0"
+description = "Automated CVE scanner and searchable security dashboard for NethServer 8 applications"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31,<3",
+]
+
+[project.urls]
+Homepage = "https://bls-isp.github.io/ns8-cveScan/"
+Repository = "https://github.com/BLS-ISP/ns8-cveScan"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
