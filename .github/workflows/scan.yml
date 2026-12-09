@@ -2,8 +2,10 @@ name: NS8 CVE Scan & Publish
 
 on:
   schedule:
-    # Daily full CVE scan against fresh Trivy DB at 02:15 UTC
-    - cron: "15 2 * * *"
+    # Run 4x daily (20m after NethServer/ns8-apps crawls at 00:55/06:55/12:55/18:55 UTC).
+    # Warms up all ~342 docker.io SBOMs within 24h on a Docker Hub Free account (90/run, 6h apart),
+    # then rescans all 550+ cached SBOMs offline against fresh Trivy CVE DBs every 6 hours.
+    - cron: "15 2,8,14,20 * * *"
   workflow_dispatch:
     inputs:
       kinds:
@@ -15,7 +17,7 @@ on:
         required: false
         default: ""
       max_dockerhub_pulls:
-        description: "Max uncached docker.io pulls (empty = auto: unlimited with Docker Hub secrets, else 80; 0 = unlimited)"
+        description: "Max uncached docker.io pulls (empty = auto: 90 with Docker Hub secrets, 40 anonymous; 0 = unlimited)"
         required: false
         default: ""
       include_testing:
@@ -88,13 +90,14 @@ jobs:
             --workers 4
           )
 
-          # Default Docker Hub warmup cap protects against anonymous rate limits if no token is set.
+          # Default pull cap stays safely below Docker Hub Personal Free's 100 pulls/hour
+          # (and any unexpected 429 automatically defers remaining docker.io images as pending).
           DH_LIMIT="${INPUT_MAX_DH_PULLS:-}"
           if [ -z "$DH_LIMIT" ]; then
             if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
-              DH_LIMIT="0"
+              DH_LIMIT="90"
             else
-              DH_LIMIT="80"
+              DH_LIMIT="40"
             fi
           fi
           if [ "$DH_LIMIT" != "0" ]; then

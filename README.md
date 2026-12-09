@@ -58,11 +58,11 @@ python -m http.server 8080 -d docs
 
 1. Repository auf GitHub pushen (`main`-Branch).
 2. In den Repository-Einstellungen unter **Settings → Pages → Build and deployment** die Quelle auf **GitHub Actions** umstellen.
-3. *(Optional, empfohlen für den ersten Vollscan)* Unter **Settings → Secrets and variables → Actions** einen kostenlosen Docker-Hub-Account hinterlegen:
+3. *(Empfohlen)* Unter **Settings → Secrets and variables → Actions** einen kostenlosen Docker-Hub-Account hinterlegen:
    - `DOCKERHUB_USERNAME`
    - `DOCKERHUB_TOKEN` (Read-Only Access Token)
-   Ohne diese Secrets nutzt der Workflow automatisch `--max-dockerhub-pulls 80` und wärmt den `.sbom-cache` stressfrei über wenige Läufe auf 100 % auf.
-4. Workflow **NS8 CVE Scan & Publish** (`.github/workflows/scan.yml`) läuft täglich um `02:15 UTC` und kann jederzeit manuell per **Run workflow** gestartet werden.
+   Mit hinterlegtem Personal-Free-Account nutzt der Workflow standardmäßig `--max-dockerhub-pulls 90` (sicher unter dem 100-Pulls/Stunde-Limit; bei einem unerwarteten `429 TOOMANYREQUESTS` werden verbleibende `docker.io`-Images automatisch als `pending` für den nächsten Lauf vorgemerkt statt als Fehler abgebrochen).
+4. Workflow **NS8 CVE Scan & Publish** (`.github/workflows/scan.yml`) läuft **4× täglich** (`02:15`, `08:15`, `14:15`, `20:15 UTC` — kurz nach den `ns8-apps`-Crawls). Dadurch ist der komplette `.sbom-cache` für alle ~550 Images innerhalb von 24 Stunden zu 100 % gefüllt und ab Tag 2 wird jedes Image bei jedem Lauf komplett offline gegen die frische Trivy-CVE-DB geprüft.
 
 Nach dem Deployment sind verfügbar:
 - **Website:** `https://bls-isp.github.io/ns8-cveScan/`

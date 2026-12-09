@@ -6,6 +6,7 @@ import argparse
 import logging
 import sys
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -26,6 +27,20 @@ from scanner.report import build_report, update_stats, write_report_bundle
 from scanner.trivy import TrivyRunner, parse_trivy_report
 
 log = logging.getLogger("ns8-cvecheck")
+
+_RATE_LIMIT_MARKERS = (
+    "toomanyrequests",
+    "too many requests",
+    "429",
+    "pull rate limit",
+    "rate limit",
+)
+
+
+def is_rate_limit_error(message: str | None) -> bool:
+    """Return True if a registry/Trivy error string indicates an HTTP 429 / pull rate limit."""
+    lower = (message or "").lower()
+    return any(marker in lower for marker in _RATE_LIMIT_MARKERS)
 
 
 def _status_image_record(
@@ -156,9 +171,15 @@ def run_scan(
         for ref in deferred:
             image_results[ref] = _status_image_record(ref, status="pending", digest=digests.get(ref))
 
-        # Generate missing SBOMs (with isolated layer cleanup per image).
+        # Generate missing SBOMs (with isolated layer cleanup and automatic Docker Hub 429 circuit breaker).
         if to_pull:
-            def _pull_sbom(img_ref: str) -> tuple[str, dict[str, Any] | None, str | None]:
+            dockerhub_rate_limited = threading.Event()
+
+            def _pull_sbom(img_ref: str) -> tuple[str, dict[str, Any] | None, str | None, bool]:
+                is_dockerhub = parse_image_ref(img_ref).registry == "docker.io"
+                if is_dockerhub and dockerhub_rate_limited.is_set():
+                    return img_ref, None, None, True
+
                 with tempfile.TemporaryDirectory(prefix="ns8-sbom-gen-") as tmp_dir:
                     out_sbom = Path(tmp_dir) / "image.cdx.json"
                     try:
@@ -169,22 +190,39 @@ def run_scan(
                             digest=digests.get(img_ref),
                             sbom_bytes=sbom_bytes,
                         )
-                        return img_ref, entry, None
+                        return img_ref, entry, None, False
                     except Exception as exc:
-                        log.warning("SBOM generation failed for %s: %s", img_ref, exc)
-                        return img_ref, None, str(exc)
+                        err_msg = str(exc)
+                        if is_dockerhub and is_rate_limit_error(err_msg):
+                            if not dockerhub_rate_limited.is_set():
+                                dockerhub_rate_limited.set()
+                                log.warning(
+                                    "Docker Hub pull rate limit reached on %s — deferring remaining uncached docker.io images as pending for the next run.",
+                                    img_ref,
+                                )
+                            return img_ref, None, None, True
+                        log.warning("SBOM generation failed for %s: %s", img_ref, err_msg)
+                        return img_ref, None, err_msg, False
 
             pull_workers = max(1, min(config.workers, len(to_pull)))
             done_pulls = 0
+            rate_limited_count = 0
             with ThreadPoolExecutor(max_workers=pull_workers) as pool:
                 futures = [pool.submit(_pull_sbom, ref) for ref in to_pull]
                 for fut in as_completed(futures):
-                    img_ref, entry, err = fut.result()
+                    img_ref, entry, err, was_rate_limited = fut.result()
                     done_pulls += 1
                     if done_pulls % 10 == 0 or done_pulls == len(to_pull):
                         log.info("SBOM generation progress: %d/%d", done_pulls, len(to_pull))
                     if entry is not None:
                         cached_entries[img_ref] = (entry, False)
+                    elif was_rate_limited:
+                        rate_limited_count += 1
+                        image_results[img_ref] = _status_image_record(
+                            img_ref,
+                            status="pending",
+                            digest=digests.get(img_ref),
+                        )
                     else:
                         image_results[img_ref] = _status_image_record(
                             img_ref,
@@ -192,6 +230,8 @@ def run_scan(
                             digest=digests.get(img_ref),
                             error=err or "SBOM generation failed",
                         )
+            if rate_limited_count:
+                log.info("Deferred %d docker.io images as pending due to Docker Hub rate limit", rate_limited_count)
 
         # Refresh Trivy vulnerability DB once, then scan ALL cached SBOMs offline in parallel.
         trivy_version: str | None = None
