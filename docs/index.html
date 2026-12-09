@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NS8 CVE Check — Security Scanner für NethServer 8 Apps</title>
+  <meta name="description" content="Durchsuchbares CVE-Dashboard für alle NethServer 8 Apps (Official, NethForge und Community) auf Basis von Trivy-Vollscans.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-view">Zum Inhalt springen</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/apps" aria-label="NS8 CVE Check Startseite">
+        <svg class="brand-icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+          <path d="M12 2L4 5.5v6.2c0 5.1 3.4 9.7 8 11.3 4.6-1.6 8-6.2 8-11.3V5.5L12 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M9 12.2l2.1 2.1 4.2-4.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-text">NS8 CVE Check</span>
+      </a>
+
+      <nav class="nav-tabs" aria-label="Hauptnavigation">
+        <a id="tab-apps" href="#/apps" data-tab="apps">Apps</a>
+        <a id="tab-cves" href="#/cves" data-tab="cves">CVEs</a>
+        <a id="tab-images" href="#/images" data-tab="images">Images</a>
+        <a id="tab-stats" href="#/stats" data-tab="stats">Statistik &amp; JSON</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <a class="btn btn-subtle btn-sm" href="cve-report.json" download="ns8-cve-report.json" id="btn-download-json">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 2v8m0 0l-3-3m3 3l3-3M2.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="downloadJson">JSON</span>
+        </a>
+        <label class="sr-only" for="lang-select">Sprache / Language</label>
+        <select id="lang-select" class="select-compact" aria-label="Sprache wählen">
+          <option value="de">DE</option>
+          <option value="en">EN</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-view" class="container" tabindex="-1">
+    <div id="app-root" aria-live="polite">
+      <div class="loading-shell" role="status" aria-busy="true">
+        <div class="skeleton skeleton-bar"></div>
+        <div class="skeleton-grid">
+          <div class="skeleton skeleton-kpi"></div>
+          <div class="skeleton skeleton-kpi"></div>
+          <div class="skeleton skeleton-kpi"></div>
+          <div class="skeleton skeleton-kpi"></div>
+        </div>
+        <div class="skeleton skeleton-table"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner" id="footer-meta">
+      <span><a href="https://github.com/BLS-ISP/ns8-cveScan" target="_blank" rel="noopener noreferrer">BLS-ISP/ns8-cveScan</a> · Datenquelle: <a href="https://github.com/NethServer/ns8-apps" target="_blank" rel="noopener noreferrer">NethServer/ns8-apps</a></span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
