@@ -101,6 +101,19 @@ for app in report["apps"]:
 
 ---
 
+## Unterstützte Sprachen (i18n)
+
+Die Web-Oberfläche erkennt die Browser-Sprache automatisch (Fallback: Englisch) und unterstützt aktuell **8 Sprachen**:
+- **English (`en`)**, **Deutsch (`de`)**, **Italiano (`it`)**, **Français (`fr`)**, **Español (`es`)**, **Nederlands (`nl`)**, **Português (`pt`)**, **Polski (`pl`)**
+- Ein direkter Sprach-Link ist jederzeit per `?lang=it` (z. B. `https://bls-isp.github.io/ns8-cveScan/?lang=it`) möglich.
+
+**Neue Sprache per PR hinzufügen:**
+1. In `docs/i18n.js` den `en`-Block kopieren, übersetzen und den Sprachcode in `SUPPORTED_LANGUAGES` eintragen.
+2. In `docs/index.html` die entsprechende `<option>` in `#lang-select` ergänzen.
+3. `pytest tests/test_i18n.py` prüft automatisch die vollständige Key-Parität.
+
+---
+
 ## Tests ausführen
 
 ```bash

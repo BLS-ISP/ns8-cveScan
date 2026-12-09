@@ -12,6 +12,8 @@ venv/
 docs/cve-report.json
 docs/cve-report-full.json.gz
 docs/details/
+forum-post/
+bls-isp-handoffs/
 *.log
 .DS_Store
 Thumbs.db

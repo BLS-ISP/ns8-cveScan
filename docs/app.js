@@ -7,191 +7,34 @@
   const SEVERITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "LOW", "UNKNOWN"];
   const SEVERITY_RANK = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, UNKNOWN: 4, NONE: 5 };
 
-  const I18N = {
-    de: {
-      appsTitle: "NethServer 8 CVE-Übersicht",
-      appsSubtitle: "Automatisierte Trivy-Container-Scans für alle offiziellen, NethForge- und Community-Apps.",
-      cvesTitle: "CVE-Explorer",
-      cvesSubtitle: "Alle gefundenen Schwachstellen über das gesamte NS8-Ökosystem hinweg.",
-      imagesTitle: "Container-Images",
-      imagesSubtitle: "Alle gescannten OCI-Images aus org.nethserver.images inkl. Basis-OS und betroffener Apps.",
-      statsTitle: "Statistik & Weiterverarbeitung (JSON)",
-      statsSubtitle: "Historischer Verlauf, Forge-Status und direkt weiterverarbeitbare JSON-Daten.",
-      downloadJson: "JSON",
-      downloadFullJson: "cve-report.json (Index)",
-      downloadFullGz: "cve-report-full.json.gz (Komplett)",
-      exportFiltered: "Gefilterte Ansicht als JSON",
-      exportAppJson: "App-Report als JSON",
-      kpiVariants: "Apps / Varianten",
-      kpiCritical: "Mit CRITICAL",
-      kpiHigh: "Mit HIGH",
-      kpiKev: "CISA KEV aktiv",
-      kpiClean: "Ohne CVEs",
-      kpiImages: "Images gescannt",
-      searchAppsPlaceholder: "Suche nach App, CVE-ID, Paket (z. B. openssl), Image, Forge…",
-      searchCvesPlaceholder: "Suche nach CVE-ID, Titel, CWE, Paket oder betroffener App…",
-      searchImagesPlaceholder: "Suche nach Image, Registry, Basis-OS, Digest oder App…",
-      allKinds: "Alle Quellen",
-      allForges: "Alle Forges",
-      allSeverities: "Alle Schweregrade",
-      sevCritical: "Nur CRITICAL",
-      sevHighPlus: "HIGH & CRITICAL",
-      sevMediumPlus: "MEDIUM & höher",
-      sevClean: "Clean (0 CVEs)",
-      sevIncomplete: "Unvollständig / Fehler",
-      onlyFixable: "Nur fixbare CVEs",
-      onlyKev: "Nur CISA KEV",
-      onlyRootfull: "Nur Rootfull",
-      sortRisk: "Sortierung: Risiko (KEV → Critical)",
-      sortTotal: "Sortierung: Meiste CVEs",
-      sortCvss: "Sortierung: Höchster CVSS",
-      sortName: "Sortierung: Name (A–Z)",
-      sortAppsCount: "Sortierung: Meiste betroffene Apps",
-      resetFilters: "Filter zurücksetzen",
-      colApp: "App / Variante",
-      colForge: "Forge",
-      colVersion: "Version",
-      colImages: "Images",
-      colVulns: "Schwachstellen",
-      colFixable: "Fixbar",
-      colCvss: "Max CVSS",
-      colCve: "CVE-ID",
-      colSeverity: "Severity",
-      colTitle: "Beschreibung / Titel",
-      colAffectedApps: "Betroffene Apps",
-      colAffectedImages: "Images",
-      colImageRef: "Container-Image",
-      colOs: "Basis-OS",
-      colStatus: "Status",
-      colPackage: "Paket",
-      colInstalled: "Installiert",
-      colFixed: "Fix-Version",
-      colTarget: "Image / Ziel",
-      backToApps: "Zurück zur App-Übersicht",
-      detailsImages: "Container-Images",
-      detailsVulns: "Gefundene Schwachstellen",
-      allAppImages: "Alle Images dieser App",
-      noResultsTitle: "Keine Treffer für die aktuellen Filter",
-      noResultsDesc: "Passe Suchbegriff oder Filter an, um Ergebnisse anzuzeigen.",
-      noVulnsTitle: "Keine Schwachstellen gefunden",
-      noVulnsDesc: "In den gescannten Images dieser App wurden keine passenden CVEs gemeldet.",
-      loadErrorTitle: "CVE-Report konnte nicht geladen werden",
-      loadErrorDesc: "Stelle sicher, dass docs/cve-report.json vorhanden ist (z. B. über einen lokalen Webserver statt file://).",
-      retry: "Erneut versuchen",
-      showingOf: (a, b, t) => `Zeige ${a}–${b} von ${t}`,
-      prev: "Zurück",
-      next: "Weiter",
-      pendingBanner: (n) =>
-        n === 1
-          ? "Hinweis: 1 Container-Image wartet noch auf den initialen SBOM-Pull (Pull-Budget aktiv) und wird im nächsten Lauf automatisch ergänzt."
-          : `Hinweis: ${n} Container-Images warten noch auf den initialen SBOM-Pull (Pull-Budget aktiv) und werden im nächsten Lauf automatisch ergänzt.`,
-      cleanBadge: "Clean",
-      pendingBadge: "Ausstehend",
-      partialBadge: "Teilweise",
-      errorBadge: "Fehler",
-      noImagesBadge: "Keine Images",
-      cachedBadge: "SBOM-Cache",
-      freshBadge: "Neu gescannt",
-      forgeHealth: "Forge-Status",
-      trendHistory: "CVE-Verlauf (täglich)",
-      jsonUsage: "JSON weiterverarbeiten (Beispiele)",
-      scanInfo: (gen, ver) => `Stand: ${gen} · Trivy ${ver || "—"}`,
-      viewApps: "Apps anzeigen",
-    },
-    en: {
-      appsTitle: "NethServer 8 CVE Overview",
-      appsSubtitle: "Automated Trivy container vulnerability scans across official, NethForge, and community apps.",
-      cvesTitle: "CVE Explorer",
-      cvesSubtitle: "Deduplicated vulnerabilities discovered across the entire NS8 app ecosystem.",
-      imagesTitle: "Container Images",
-      imagesSubtitle: "All scanned OCI images from org.nethserver.images with OS base and affected apps.",
-      statsTitle: "Statistics & JSON Processing",
-      statsSubtitle: "Historical trends, forge health, and machine-readable JSON integration.",
-      downloadJson: "JSON",
-      downloadFullJson: "cve-report.json (Index)",
-      downloadFullGz: "cve-report-full.json.gz (Full Archive)",
-      exportFiltered: "Export filtered JSON",
-      exportAppJson: "Export app JSON",
-      kpiVariants: "Apps / Variants",
-      kpiCritical: "With CRITICAL",
-      kpiHigh: "With HIGH",
-      kpiKev: "CISA KEV active",
-      kpiClean: "Clean (0 CVEs)",
-      kpiImages: "Images scanned",
-      searchAppsPlaceholder: "Search app, CVE ID, package (e.g. openssl), image, forge…",
-      searchCvesPlaceholder: "Search CVE ID, title, CWE, package, or affected app…",
-      searchImagesPlaceholder: "Search image, registry, OS base, digest, or app…",
-      allKinds: "All tiers",
-      allForges: "All forges",
-      allSeverities: "All severities",
-      sevCritical: "CRITICAL only",
-      sevHighPlus: "HIGH & CRITICAL",
-      sevMediumPlus: "MEDIUM & higher",
-      sevClean: "Clean (0 CVEs)",
-      sevIncomplete: "Incomplete / Error",
-      onlyFixable: "Fixable only",
-      onlyKev: "CISA KEV only",
-      onlyRootfull: "Rootfull only",
-      sortRisk: "Sort: Risk (KEV → Critical)",
-      sortTotal: "Sort: Most CVEs",
-      sortCvss: "Sort: Highest CVSS",
-      sortName: "Sort: Name (A–Z)",
-      sortAppsCount: "Sort: Most affected apps",
-      resetFilters: "Reset filters",
-      colApp: "App / Variant",
-      colForge: "Forge",
-      colVersion: "Version",
-      colImages: "Images",
-      colVulns: "Vulnerabilities",
-      colFixable: "Fixable",
-      colCvss: "Max CVSS",
-      colCve: "CVE ID",
-      colSeverity: "Severity",
-      colTitle: "Title / Description",
-      colAffectedApps: "Affected Apps",
-      colAffectedImages: "Images",
-      colImageRef: "Container Image",
-      colOs: "Base OS",
-      colStatus: "Status",
-      colPackage: "Package",
-      colInstalled: "Installed",
-      colFixed: "Fixed Version",
-      colTarget: "Image / Target",
-      backToApps: "Back to App Overview",
-      detailsImages: "Container Images",
-      detailsVulns: "Detected Vulnerabilities",
-      allAppImages: "All images of this app",
-      noResultsTitle: "No matches for current filters",
-      noResultsDesc: "Adjust your search query or filters to see results.",
-      noVulnsTitle: "No vulnerabilities detected",
-      noVulnsDesc: "No matching CVEs were reported in the scanned images for this app.",
-      loadErrorTitle: "Could not load CVE report",
-      loadErrorDesc: "Ensure docs/cve-report.json exists and is served over HTTP (not file://).",
-      retry: "Retry",
-      showingOf: (a, b, t) => `Showing ${a}–${b} of ${t}`,
-      prev: "Previous",
-      next: "Next",
-      pendingBanner: (n) =>
-        n === 1
-          ? "Note: 1 container image is still waiting for initial SBOM pull (pull budget active) and will populate automatically on the next run."
-          : `Note: ${n} container images are still waiting for initial SBOM pull (pull budget active) and will populate automatically on the next run.`,
-      cleanBadge: "Clean",
-      pendingBadge: "Pending",
-      partialBadge: "Partial",
-      errorBadge: "Error",
-      noImagesBadge: "No images",
-      cachedBadge: "SBOM cache",
-      freshBadge: "Fresh scan",
-      forgeHealth: "Forge Health",
-      trendHistory: "Daily CVE Trend",
-      jsonUsage: "Process JSON programmatically",
-      scanInfo: (gen, ver) => `Updated: ${gen} · Trivy ${ver || "—"}`,
-      viewApps: "View apps",
-    },
-  };
+  const I18N_BUNDLE = window.NS8_I18N || { SUPPORTED_LANGUAGES: [{ code: "en", label: "EN", locale: "en-US" }], TRANSLATIONS: { en: {} } };
+  const I18N = I18N_BUNDLE.TRANSLATIONS;
+  const LOCALE_MAP = Object.fromEntries(I18N_BUNDLE.SUPPORTED_LANGUAGES.map((l) => [l.code, l.locale]));
+
+  function detectInitialLang() {
+    const searchLang = new URLSearchParams(window.location.search).get("lang");
+    if (searchLang && I18N[searchLang.toLowerCase()]) {
+      return searchLang.toLowerCase();
+    }
+    const hashQuery = (window.location.hash || "").split("?")[1] || "";
+    const hashLang = new URLSearchParams(hashQuery).get("lang");
+    if (hashLang && I18N[hashLang.toLowerCase()]) {
+      return hashLang.toLowerCase();
+    }
+    const saved = localStorage.getItem("ns8_cve_lang");
+    if (saved && I18N[saved]) {
+      return saved;
+    }
+    const browserLangs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"];
+    for (const raw of browserLangs) {
+      const code = String(raw || "").toLowerCase().split("-")[0];
+      if (I18N[code]) return code;
+    }
+    return "en";
+  }
 
   const state = {
-    lang: localStorage.getItem("ns8_cve_lang") || "de",
+    lang: detectInitialLang(),
     report: null,
     stats: null,
     index: null,
@@ -234,8 +77,13 @@
   const footerMeta = document.getElementById("footer-meta");
 
   function t(key) {
-    const dict = I18N[state.lang] || I18N.de;
-    return dict[key] !== undefined ? dict[key] : key;
+    const dict = I18N[state.lang] || I18N.en;
+    if (dict && dict[key] !== undefined) return dict[key];
+    return I18N.en[key] !== undefined ? I18N.en[key] : key;
+  }
+
+  function currentLocale() {
+    return LOCALE_MAP[state.lang] || "en-US";
   }
 
   function esc(val) {
@@ -263,7 +111,7 @@
     try {
       const d = new Date(iso);
       if (isNaN(d.getTime())) return iso;
-      return d.toLocaleString(state.lang === "de" ? "de-DE" : "en-US", {
+      return d.toLocaleString(currentLocale(), {
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
@@ -276,7 +124,7 @@
   }
 
   function fmtNum(n) {
-    return Number(n || 0).toLocaleString(state.lang === "de" ? "de-DE" : "en-US");
+    return Number(n || 0).toLocaleString(currentLocale());
   }
 
   function downloadJsonObject(filename, obj) {
@@ -583,40 +431,40 @@
 
       ${pendingBanner}
 
-      <section class="kpi-grid" aria-label="Zusammenfassung">
+      <section class="kpi-grid" aria-label="${esc(t("summaryAria"))}">
         <button type="button" class="kpi-card" data-kpi-reset="1" aria-pressed="${!f.severity && !f.kevOnly}">
           <span class="kpi-label">${esc(t("kpiVariants"))}</span>
           <span class="kpi-value">${fmtNum(s.variants_total)}</span>
-          <span class="kpi-hint">${fmtNum(s.apps_total)} Apps · ${fmtNum(s.forges_total)} Forges</span>
+          <span class="kpi-hint">${esc(t("appsAndForges")(fmtNum(s.apps_total), fmtNum(s.forges_total)))}</span>
         </button>
         <button type="button" class="kpi-card kpi-critical" data-kpi-sev="CRITICAL" aria-pressed="${f.severity === "CRITICAL"}">
           <span class="kpi-label">${esc(t("kpiCritical"))}</span>
           <span class="kpi-value">${fmtNum(s.apps_with_critical)}</span>
-          <span class="kpi-hint">${fmtNum(s.severity_totals.CRITICAL)} Findings (${fmtNum(s.fixable_totals.CRITICAL)} fixbar)</span>
+          <span class="kpi-hint">${esc(t("findingsFixable")(fmtNum(s.severity_totals.CRITICAL), fmtNum(s.fixable_totals.CRITICAL)))}</span>
         </button>
         <button type="button" class="kpi-card kpi-high" data-kpi-sev="HIGH+" aria-pressed="${f.severity === "HIGH+"}">
           <span class="kpi-label">${esc(t("kpiHigh"))}</span>
           <span class="kpi-value">${fmtNum(s.apps_with_high)}</span>
-          <span class="kpi-hint">${fmtNum(s.severity_totals.HIGH)} Findings (${fmtNum(s.fixable_totals.HIGH)} fixbar)</span>
+          <span class="kpi-hint">${esc(t("findingsFixable")(fmtNum(s.severity_totals.HIGH), fmtNum(s.fixable_totals.HIGH)))}</span>
         </button>
         <button type="button" class="kpi-card kpi-kev" data-kpi-kev="1" aria-pressed="${f.kevOnly}">
           <span class="kpi-label">${esc(t("kpiKev"))}</span>
           <span class="kpi-value">${fmtNum(s.apps_with_kev)}</span>
-          <span class="kpi-hint">${fmtNum(s.unique_kev_cves)} CISA KEV CVEs</span>
+          <span class="kpi-hint">${esc(t("kevCvesHint")(fmtNum(s.unique_kev_cves)))}</span>
         </button>
         <button type="button" class="kpi-card kpi-clean" data-kpi-sev="CLEAN" aria-pressed="${f.severity === "CLEAN"}">
           <span class="kpi-label">${esc(t("kpiClean"))}</span>
           <span class="kpi-value">${fmtNum(s.apps_clean)}</span>
-          <span class="kpi-hint">0 CVEs</span>
+          <span class="kpi-hint">${esc(t("zeroCvesHint"))}</span>
         </button>
         <div class="kpi-card">
           <span class="kpi-label">${esc(t("kpiImages"))}</span>
           <span class="kpi-value">${fmtNum(s.images_scanned)} / ${fmtNum(s.images_total)}</span>
-          <span class="kpi-hint">${fmtNum(s.unique_cves)} unique CVEs</span>
+          <span class="kpi-hint">${esc(t("uniqueCvesHint")(fmtNum(s.unique_cves)))}</span>
         </div>
       </section>
 
-      <section class="toolbar" aria-label="Filter und Suche">
+      <section class="toolbar" aria-label="${esc(t("filterSearchAria"))}">
         <div class="toolbar-row">
           <div class="search-wrap">
             <svg class="search-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -628,9 +476,9 @@
           <label class="sr-only" for="filter-kind">${esc(t("allKinds"))}</label>
           <select id="filter-kind" class="select-control">
             <option value="">${esc(t("allKinds"))}</option>
-            <option value="official" ${f.kind === "official" ? "selected" : ""}>Official</option>
-            <option value="nethforge" ${f.kind === "nethforge" ? "selected" : ""}>NethForge</option>
-            <option value="community" ${f.kind === "community" ? "selected" : ""}>Community</option>
+            <option value="official" ${f.kind === "official" ? "selected" : ""}>${esc(t("kindOfficial"))}</option>
+            <option value="nethforge" ${f.kind === "nethforge" ? "selected" : ""}>${esc(t("kindNethforge"))}</option>
+            <option value="community" ${f.kind === "community" ? "selected" : ""}>${esc(t("kindCommunity"))}</option>
           </select>
 
           <label class="sr-only" for="filter-forge">${esc(t("allForges"))}</label>
@@ -649,7 +497,7 @@
             <option value="INCOMPLETE" ${f.severity === "INCOMPLETE" ? "selected" : ""}>${esc(t("sevIncomplete"))}</option>
           </select>
 
-          <label class="sr-only" for="filter-sort">Sortierung</label>
+          <label class="sr-only" for="filter-sort">${esc(t("sortLabel"))}</label>
           <select id="filter-sort" class="select-control">
             <option value="risk" ${f.sort === "risk" ? "selected" : ""}>${esc(t("sortRisk"))}</option>
             <option value="total" ${f.sort === "total" ? "selected" : ""}>${esc(t("sortTotal"))}</option>
@@ -862,7 +710,7 @@
     if (!app) {
       root.innerHTML = `
         <div class="empty-state">
-          <h2>App nicht gefunden</h2>
+          <h2>${esc(t("appNotFound"))}</h2>
           <p class="mono">${esc(dev)} / ${esc(moduleId)}</p>
           <a class="btn btn-primary" href="#/apps">${esc(t("backToApps"))}</a>
         </div>
@@ -941,7 +789,7 @@
                 <div>
                   <div class="mono"><strong>${esc(ref)}</strong></div>
                   <div class="app-subline">
-                    <span>${esc(img?.os || "OS unbekannt")}</span>
+                    <span>${esc(img?.os || t("osUnknown"))}</span>
                     ${img?.digest ? `<span class="mono" title="${esc(img.digest)}">${esc(img.digest.slice(0, 19))}…</span>` : ""}
                     ${img?.status === "scanned" ? `<span class="badge badge-neutral">${esc(img.sbom_cached ? t("cachedBadge") : t("freshBadge"))}</span>` : ""}
                   </div>
@@ -1002,18 +850,18 @@
             <p class="page-subtitle">${esc(app.description?.[state.lang] || app.description?.en || "")}</p>
           </div>
           <div class="pill-group">
-            ${codeUrl ? `<a class="btn btn-sm" href="${esc(codeUrl)}" target="_blank" rel="noopener noreferrer">Code Repo ↗</a>` : ""}
+            ${codeUrl ? `<a class="btn btn-sm" href="${esc(codeUrl)}" target="_blank" rel="noopener noreferrer">${esc(t("codeRepo"))}</a>` : ""}
             <button type="button" class="btn btn-primary btn-sm" id="btn-export-app">${esc(t("exportAppJson"))}</button>
           </div>
         </div>
 
         <dl class="meta-grid">
-          <div class="meta-item"><dt>Module ID</dt><dd class="mono">${esc(app.module_id)}</dd></div>
-          <div class="meta-item"><dt>Developer</dt><dd>${esc(app.developer)}</dd></div>
-          <div class="meta-item"><dt>Version</dt><dd class="mono">${esc(app.scanned_version || "—")}</dd></div>
-          <div class="meta-item"><dt>Forges</dt><dd class="mono">${esc((app.forges || []).join(", "))}</dd></div>
-          <div class="meta-item"><dt>Max CVSS</dt><dd class="mono">${app.max_cvss != null ? app.max_cvss.toFixed(1) : "—"}</dd></div>
-          <div class="meta-item"><dt>Status</dt><dd>${renderVulnCluster(app.counts, app.status)}</dd></div>
+          <div class="meta-item"><dt>${esc(t("metaModuleId"))}</dt><dd class="mono">${esc(app.module_id)}</dd></div>
+          <div class="meta-item"><dt>${esc(t("metaDeveloper"))}</dt><dd>${esc(app.developer)}</dd></div>
+          <div class="meta-item"><dt>${esc(t("metaVersion"))}</dt><dd class="mono">${esc(app.scanned_version || "—")}</dd></div>
+          <div class="meta-item"><dt>${esc(t("metaForges"))}</dt><dd class="mono">${esc((app.forges || []).join(", "))}</dd></div>
+          <div class="meta-item"><dt>${esc(t("metaMaxCvss"))}</dt><dd class="mono">${app.max_cvss != null ? app.max_cvss.toFixed(1) : "—"}</dd></div>
+          <div class="meta-item"><dt>${esc(t("metaStatus"))}</dt><dd>${renderVulnCluster(app.counts, app.status)}</dd></div>
         </dl>
       </section>
 
@@ -1027,13 +875,13 @@
         <div class="toolbar-row" style="margin-bottom:0.75rem">
           <div class="search-wrap">
             <svg class="search-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            <input id="detail-search" class="search-input" type="search" value="${esc(f.detailQ)}" placeholder="CVE-ID, Paket, Version…">
+            <input id="detail-search" class="search-input" type="search" value="${esc(f.detailQ)}" placeholder="${esc(t("searchDetailPlaceholder"))}">
           </div>
-          <select id="detail-image" class="select-control" aria-label="Image filtern">
+          <select id="detail-image" class="select-control" aria-label="${esc(t("filterImageAria"))}">
             <option value="">${esc(t("allAppImages"))}</option>
             ${imageOptions}
           </select>
-          <select id="detail-sev" class="select-control" aria-label="Severity filtern">
+          <select id="detail-sev" class="select-control" aria-label="${esc(t("filterSeverityAria"))}">
             <option value="">${esc(t("allSeverities"))}</option>
             ${SEVERITY_ORDER.map((sv) => `<option value="${sv}" ${f.detailSeverity === sv ? "selected" : ""}>${sv}</option>`).join("")}
           </select>
@@ -1183,7 +1031,7 @@
               <div>${esc(c.title || c.description || "—")}</div>
               <div class="app-subline mono">${esc(c.packages.slice(0, 6).join(", "))}${c.packages.length > 6 ? " …" : ""}</div>
             </td>
-            <td class="num-cell"><a class="btn btn-sm btn-subtle" href="${esc(filterHref)}">${fmtNum(c.affected_apps)} ${c.affected_apps === 1 ? "App" : "Apps"}</a></td>
+            <td class="num-cell"><a class="btn btn-sm btn-subtle" href="${esc(filterHref)}">${esc(t("appsCountBadge")(c.affected_apps, fmtNum(c.affected_apps)))}</a></td>
             <td class="num-cell hide-mobile">${fmtNum(c.affected_images)}</td>
           </tr>
         `;
@@ -1204,11 +1052,11 @@
             <svg class="search-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             <input id="cve-search" class="search-input" type="search" value="${esc(f.cveQ)}" placeholder="${esc(t("searchCvesPlaceholder"))}">
           </div>
-          <select id="cve-sev" class="select-control" aria-label="Severity">
+          <select id="cve-sev" class="select-control" aria-label="${esc(t("filterSeverityAria"))}">
             <option value="">${esc(t("allSeverities"))}</option>
             ${SEVERITY_ORDER.map((sv) => `<option value="${sv}" ${f.cveSeverity === sv ? "selected" : ""}>${sv}</option>`).join("")}
           </select>
-          <select id="cve-sort" class="select-control" aria-label="Sortierung">
+          <select id="cve-sort" class="select-control" aria-label="${esc(t("sortLabel"))}">
             <option value="risk" ${f.cveSort === "risk" ? "selected" : ""}>${esc(t("sortRisk"))}</option>
             <option value="apps" ${f.cveSort === "apps" ? "selected" : ""}>${esc(t("sortAppsCount"))}</option>
             <option value="cvss" ${f.cveSort === "cvss" ? "selected" : ""}>${esc(t("sortCvss"))}</option>
@@ -1338,7 +1186,7 @@
             <td>${renderVulnCluster(img.counts, img.status)}</td>
             <td class="num-cell hide-mobile">${fmtNum(img.counts.fixable)}</td>
             <td class="num-cell">
-              <a class="btn btn-sm btn-subtle" href="${esc(filterAppsHref)}">${fmtNum(img.used_by.length)} ${img.used_by.length === 1 ? "App" : "Apps"}</a>
+              <a class="btn btn-sm btn-subtle" href="${esc(filterAppsHref)}">${esc(t("appsCountBadge")(img.used_by.length, fmtNum(img.used_by.length)))}</a>
             </td>
           </tr>
         `;
@@ -1359,17 +1207,17 @@
             <svg class="search-icon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
             <input id="img-search" class="search-input" type="search" value="${esc(f.imgQ)}" placeholder="${esc(t("searchImagesPlaceholder"))}">
           </div>
-          <select id="img-reg" class="select-control" aria-label="Registry">
-            <option value="">Alle Registries</option>
+          <select id="img-reg" class="select-control" aria-label="${esc(t("filterRegistryAria"))}">
+            <option value="">${esc(t("allRegistries"))}</option>
             ${registries.map((r) => `<option value="${esc(r)}" ${f.imgRegistry === r ? "selected" : ""}>${esc(r)}</option>`).join("")}
           </select>
-          <select id="img-status" class="select-control" aria-label="Status">
-            <option value="">Alle Status</option>
-            <option value="scanned" ${f.imgStatus === "scanned" ? "selected" : ""}>scanned</option>
-            <option value="pending" ${f.imgStatus === "pending" ? "selected" : ""}>pending</option>
-            <option value="error" ${f.imgStatus === "error" ? "selected" : ""}>error</option>
+          <select id="img-status" class="select-control" aria-label="${esc(t("filterStatusAria"))}">
+            <option value="">${esc(t("allStatuses"))}</option>
+            <option value="scanned" ${f.imgStatus === "scanned" ? "selected" : ""}>${esc(t("statusScanned"))}</option>
+            <option value="pending" ${f.imgStatus === "pending" ? "selected" : ""}>${esc(t("statusPending"))}</option>
+            <option value="error" ${f.imgStatus === "error" ? "selected" : ""}>${esc(t("statusError"))}</option>
           </select>
-          <select id="img-sort" class="select-control" aria-label="Sortierung">
+          <select id="img-sort" class="select-control" aria-label="${esc(t("sortLabel"))}">
             <option value="risk" ${f.imgSort === "risk" ? "selected" : ""}>${esc(t("sortRisk"))}</option>
             <option value="apps" ${f.imgSort === "apps" ? "selected" : ""}>${esc(t("sortAppsCount"))}</option>
             <option value="total" ${f.imgSort === "total" ? "selected" : ""}>${esc(t("sortTotal"))}</option>
@@ -1442,7 +1290,7 @@
 
   function renderTrendSvg(history) {
     if (!history || history.length === 0) {
-      return `<p class="page-subtitle">Noch keine historischen Datenpunkte vorhanden.</p>`;
+      return `<p class="page-subtitle">${esc(t("noHistoryYet"))}</p>`;
     }
     const W = 720;
     const H = 200;
@@ -1486,12 +1334,12 @@
 
     return `
       <div class="chart-legend">
-        <span><i class="legend-dot" style="background:#4cc2ff"></i>Unique CVEs</span>
-        <span><i class="legend-dot" style="background:#ffa657"></i>HIGH Findings</span>
-        <span><i class="legend-dot" style="background:#ff7b72"></i>CRITICAL Findings</span>
+        <span><i class="legend-dot" style="background:#4cc2ff"></i>${esc(t("legendUniqueCves"))}</span>
+        <span><i class="legend-dot" style="background:#ffa657"></i>${esc(t("legendHigh"))}</span>
+        <span><i class="legend-dot" style="background:#ff7b72"></i>${esc(t("legendCritical"))}</span>
       </div>
       <div class="chart-box">
-        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Historischer CVE-Verlauf">
+        <svg class="chart-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t("chartAria"))}">
           <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${H - pad.bottom}" stroke="#2b3440"/>
           <line x1="${pad.left}" y1="${H - pad.bottom}" x2="${W - pad.right}" y2="${H - pad.bottom}" stroke="#2b3440"/>
           <text x="${pad.left - 8}" y="${pad.top + 4}" text-anchor="end" fill="#768390" font-size="11">${fmtNum(maxVal)}</text>
@@ -1567,13 +1415,13 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">Forge</th>
-                <th scope="col">Typ</th>
+                <th scope="col">${esc(t("colForge"))}</th>
+                <th scope="col">${esc(t("colType"))}</th>
                 <th scope="col">repodata.json</th>
-                <th scope="col">Apps</th>
-                <th scope="col">Mit CRITICAL</th>
-                <th scope="col">Mit HIGH</th>
-                <th scope="col">Clean</th>
+                <th scope="col">${esc(t("navApps"))}</th>
+                <th scope="col">${esc(t("colWithCritical"))}</th>
+                <th scope="col">${esc(t("colWithHigh"))}</th>
+                <th scope="col">${esc(t("colClean"))}</th>
               </tr>
             </thead>
             <tbody>${forgeRows}</tbody>
@@ -1583,15 +1431,15 @@
 
       <section class="panel">
         <h2>${esc(t("jsonUsage"))}</h2>
-        <p class="page-subtitle">Schema-Version <span class="mono">${esc(state.report.schema_version)}</span> · Index: <a class="mono" href="cve-report.json">${esc(jsonUrl)}</a> · Vollarchiv: <a class="mono" href="cve-report-full.json.gz">${esc(fullGzUrl)}</a></p>
+        <p class="page-subtitle">${esc(t("schemaMeta")(state.report.schema_version))} · ${esc(t("indexLabel"))}: <a class="mono" href="cve-report.json">${esc(jsonUrl)}</a> · ${esc(t("fullArchiveLabel"))}: <a class="mono" href="cve-report-full.json.gz">${esc(fullGzUrl)}</a></p>
         <div class="code-grid">
           <div>
-            <strong>jq — Alle Apps mit CRITICAL CVEs (Index)</strong>
+            <strong>${esc(t("jqExampleTitle"))}</strong>
             <pre class="code-block">curl -sL ${esc(jsonUrl)} | \\
   jq '.apps[] | select(.counts.CRITICAL &gt; 0) | {id, developer, version: .scanned_version, critical: .counts.CRITICAL, kev: .counts.kev}'</pre>
           </div>
           <div>
-            <strong>Python — Paket-Details aus Vollarchiv (.json.gz)</strong>
+            <strong>${esc(t("pythonExampleTitle"))}</strong>
             <pre class="code-block">import gzip, json, urllib.request
 with gzip.open(urllib.request.urlopen("${esc(fullGzUrl)}")) as f:
     data = json.load(f)
@@ -1619,7 +1467,11 @@ print(affected)</pre>
   function render() {
     updateNavHighlight();
     document.documentElement.lang = state.lang;
+    document.title = t("pageTitle");
     langSelect.value = state.lang;
+    langSelect.setAttribute("aria-label", t("langLabel"));
+    document.getElementById("brand-link")?.setAttribute("aria-label", t("brandHomeAria"));
+    document.getElementById("main-nav")?.setAttribute("aria-label", t("navMainAria"));
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       el.textContent = t(el.getAttribute("data-i18n"));
     });
@@ -1632,7 +1484,7 @@ print(affected)</pre>
 
     if (footerMeta) {
       footerMeta.innerHTML = `
-        <span><a href="https://github.com/BLS-ISP/ns8-cveScan" target="_blank" rel="noopener noreferrer">BLS-ISP/ns8-cveScan</a> · Schema ${esc(state.report.schema_version)} · Quelle: <a href="https://github.com/NethServer/ns8-apps" target="_blank" rel="noopener noreferrer">NethServer/ns8-apps</a></span>
+        <span><a href="https://github.com/BLS-ISP/ns8-cveScan" target="_blank" rel="noopener noreferrer">BLS-ISP/ns8-cveScan</a> · ${esc(t("schemaMeta")(state.report.schema_version))} · ${esc(t("footerSource"))}: <a href="https://github.com/NethServer/ns8-apps" target="_blank" rel="noopener noreferrer">NethServer/ns8-apps</a></span>
         <span class="mono">${esc(t("scanInfo")(fmtDate(state.report.generated_at), state.report.scanner?.version))}</span>
       `;
     }
