@@ -1,0 +1,164 @@
+name: NS8 CVE Scan & Publish
+
+on:
+  schedule:
+    # Daily full CVE scan against fresh Trivy DB at 02:15 UTC
+    - cron: "15 2 * * *"
+  workflow_dispatch:
+    inputs:
+      kinds:
+        description: "Optional forge kinds (comma-separated: official,nethforge,community)"
+        required: false
+        default: ""
+      forges:
+        description: "Optional forge IDs (comma-separated, e.g. nethserver,nethforge)"
+        required: false
+        default: ""
+      max_dockerhub_pulls:
+        description: "Max uncached docker.io image pulls per run (0 = unlimited)"
+        required: false
+        default: "80"
+      include_testing:
+        description: "Also scan testing versions newer than stable"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: ns8-cve-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install Trivy (official APT repo)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq wget gnupg
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq trivy
+          trivy --version
+
+      - name: Restore gzipped SBOM cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .sbom-cache
+          key: ns8-sbom-v1-${{ github.run_id }}
+          restore-keys: |
+            ns8-sbom-v1-
+
+      - name: Run NS8 CVE full scan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+          INPUT_KINDS: ${{ inputs.kinds }}
+          INPUT_FORGES: ${{ inputs.forges }}
+          INPUT_MAX_DH_PULLS: ${{ inputs.max_dockerhub_pulls }}
+          INPUT_INCLUDE_TESTING: ${{ inputs.include_testing }}
+        run: |
+          ARGS=(
+            --trivy-mode native
+            --sbom-cache .sbom-cache
+            --trivy-cache .trivy-cache
+            --output docs/cve-report.json
+            --stats docs/stats.json
+            --workers 4
+          )
+
+          # Default Docker Hub warmup cap protects against anonymous rate limits if no token is set.
+          DH_LIMIT="${INPUT_MAX_DH_PULLS:-}"
+          if [ -z "$DH_LIMIT" ]; then
+            if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+              DH_LIMIT="0"
+            else
+              DH_LIMIT="80"
+            fi
+          fi
+          if [ "$DH_LIMIT" != "0" ]; then
+            ARGS+=(--max-dockerhub-pulls "$DH_LIMIT")
+          fi
+
+          if [ -n "$INPUT_KINDS" ]; then
+            ARGS+=(--kinds "$INPUT_KINDS")
+          fi
+          if [ -n "$INPUT_FORGES" ]; then
+            ARGS+=(--forges "$INPUT_FORGES")
+          fi
+          if [ "$INPUT_INCLUDE_TESTING" = "true" ]; then
+            ARGS+=(--include-testing)
+          fi
+
+          python -m scanner "${ARGS[@]}"
+
+      - name: Save updated SBOM cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .sbom-cache
+          key: ns8-sbom-v1-${{ github.run_id }}
+
+      - name: Commit daily history stats (without bloating git with raw reports)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -I '"generated_at"' -- docs/stats.json; then
+            echo "stats.json unchanged"
+            git checkout -- docs/stats.json || true
+            exit 0
+          fi
+          git add docs/stats.json
+          git commit -m "chore(stats): update daily CVE trend"
+          git pull --rebase -X theirs origin main
+          git push
+
+      - name: Upload JSON report artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ns8-cve-report
+          path: |
+            docs/cve-report.json
+            docs/cve-report-full.json.gz
+            docs/stats.json
+          retention-days: 30
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: scan
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
