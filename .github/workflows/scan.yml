@@ -2,10 +2,9 @@ name: NS8 CVE Scan & Publish
 
 on:
   schedule:
-    # Run 4x daily (20m after NethServer/ns8-apps crawls at 00:55/06:55/12:55/18:55 UTC).
-    # Warms up all ~342 docker.io SBOMs within 24h on a Docker Hub Free account (90/run, 6h apart),
-    # then rescans all 550+ cached SBOMs offline against fresh Trivy CVE DBs every 6 hours.
-    - cron: "15 2,8,14,20 * * *"
+    # Run 4x daily on an off-peak odd minute (~48m after NethServer/ns8-apps crawls at 00:55/06:55/12:55/18:55 UTC).
+    # Avoids GitHub Actions top-of-hour / quarter-hour cron congestion and keeps SBOMs + Trivy DB synced every 6h.
+    - cron: "43 1,7,13,19 * * *"
   workflow_dispatch:
     inputs:
       kinds:

@@ -62,7 +62,7 @@ python -m http.server 8080 -d docs
    - `DOCKERHUB_USERNAME`
    - `DOCKERHUB_TOKEN` (Read-Only Access Token)
    Mit hinterlegtem Personal-Free-Account nutzt der Workflow standardmäßig `--max-dockerhub-pulls 90` (sicher unter dem 100-Pulls/Stunde-Limit; bei einem unerwarteten `429 TOOMANYREQUESTS` werden verbleibende `docker.io`-Images automatisch als `pending` für den nächsten Lauf vorgemerkt statt als Fehler abgebrochen).
-4. Workflow **NS8 CVE Scan & Publish** (`.github/workflows/scan.yml`) läuft **4× täglich** (`02:15`, `08:15`, `14:15`, `20:15 UTC` — kurz nach den `ns8-apps`-Crawls). Dadurch ist der komplette `.sbom-cache` für alle ~550 Images innerhalb von 24 Stunden zu 100 % gefüllt und ab Tag 2 wird jedes Image bei jedem Lauf komplett offline gegen die frische Trivy-CVE-DB geprüft.
+4. Workflow **NS8 CVE Scan & Publish** (`.github/workflows/scan.yml`) läuft **4× täglich** (`01:43`, `07:43`, `13:43`, `19:43 UTC` — ungerade Off-Peak-Minute kurz nach den `ns8-apps`-Crawls). Dadurch ist der komplette `.sbom-cache` für alle ~500+ Images innerhalb von 24 Stunden zu 100 % gefüllt und ab Tag 2 wird jedes Image bei jedem Lauf komplett offline gegen die frische Trivy-CVE-DB geprüft.
 
 Nach dem Deployment sind verfügbar:
 - **Website:** `https://bls-isp.github.io/ns8-cveScan/`
