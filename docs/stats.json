@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T07:00:54+00:00",
+ "generated_at": "2026-12-19T07:17:45+00:00",
  "history": [
   {
    "date": "2026-12-09",
@@ -173,9 +173,9 @@
    "unique_cves": 24968,
    "unique_kev_cves": 35,
    "critical_total": 3927,
-   "high_total": 87576,
-   "medium_total": 248031,
-   "low_total": 123230
+   "high_total": 87545,
+   "medium_total": 248016,
+   "low_total": 123220
   }
  ]
 }
