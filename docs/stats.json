@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T08:41:57+00:00",
+ "generated_at": "2026-12-30T19:17:09+00:00",
  "history": [
   {
    "date": "2026-12-09",
@@ -346,12 +346,12 @@
    "apps_with_high": 249,
    "apps_with_kev": 79,
    "apps_clean": 7,
-   "unique_cves": 26092,
+   "unique_cves": 26115,
    "unique_kev_cves": 35,
    "critical_total": 3531,
-   "high_total": 85110,
-   "medium_total": 251928,
-   "low_total": 121804
+   "high_total": 85104,
+   "medium_total": 251935,
+   "low_total": 121805
   }
  ]
 }
