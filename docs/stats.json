@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T20:43:21+00:00",
+ "generated_at": "2027-01-01T01:17:08+00:00",
  "history": [
   {
    "date": "2026-12-09",
@@ -355,6 +355,22 @@
   },
   {
    "date": "2026-12-31",
+   "variants_total": 271,
+   "images_total": 530,
+   "images_scanned": 530,
+   "apps_with_critical": 187,
+   "apps_with_high": 255,
+   "apps_with_kev": 79,
+   "apps_clean": 8,
+   "unique_cves": 26139,
+   "unique_kev_cves": 35,
+   "critical_total": 3537,
+   "high_total": 84704,
+   "medium_total": 254507,
+   "low_total": 122158
+  },
+  {
+   "date": "2027-01-01",
    "variants_total": 271,
    "images_total": 530,
    "images_scanned": 530,
